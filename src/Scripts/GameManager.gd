@@ -78,6 +78,30 @@ var debug_boss_fight_desperation_log: Array = []
 # it live covered too much of the gameplay) - this flag is what it watches to
 # know when to start, and it's cleared again once stage select is reached.
 var debug_boss_fight_show_result: = false
+# Which boss the fight currently in progress (or just shown as a result) is
+# for - used to key the personal-best DPS table below.
+var debug_boss_fight_boss_name: = ""
+
+# --- Debug: per-boss personal-best DPS, kept in its own file (not the main
+# savegame) so a save reset/wipe during practice doesn't lose these. ---
+const debug_boss_dps_pb_path: = "user://boss_dps_pb.save"
+var debug_boss_dps_pb: Dictionary = {}
+
+func debug_load_boss_dps_pb() -> void :
+	var file = File.new()
+	if not file.file_exists(debug_boss_dps_pb_path):
+		debug_boss_dps_pb = {}
+		return
+	file.open(debug_boss_dps_pb_path, File.READ)
+	var loaded = file.get_var()
+	file.close()
+	debug_boss_dps_pb = loaded if loaded is Dictionary else {}
+
+func debug_save_boss_dps_pb() -> void :
+	var file = File.new()
+	file.open(debug_boss_dps_pb_path, File.WRITE)
+	file.store_var(debug_boss_dps_pb)
+	file.close()
 
 func debug_boss_fight_start(_boss_name: String = "", max_hp: float = 0.0) -> void :
 	debug_boss_fight_active = true
@@ -88,6 +112,7 @@ func debug_boss_fight_start(_boss_name: String = "", max_hp: float = 0.0) -> voi
 	debug_boss_fight_current_hp = max_hp
 	debug_boss_fight_desperation_log = []
 	debug_boss_fight_show_result = false
+	debug_boss_fight_boss_name = _boss_name
 
 func debug_boss_fight_log_hit(amount: float, weapon_name: String, current_hp: float = -1.0) -> void :
 	if not debug_boss_fight_active:
@@ -109,6 +134,13 @@ func debug_boss_fight_end() -> void :
 	debug_boss_fight_active = false
 	debug_boss_fight_end_msec = OS.get_ticks_msec()
 	debug_boss_fight_show_result = true
+	# Only ever writes on an actual improvement, and only for this boss's own
+	# entry - never touches any other boss's record.
+	if debug_boss_fight_boss_name != "":
+		var final_dps = debug_boss_fight_dps()
+		if final_dps > debug_boss_dps_pb.get(debug_boss_fight_boss_name, 0.0):
+			debug_boss_dps_pb[debug_boss_fight_boss_name] = final_dps
+			debug_save_boss_dps_pb()
 
 func debug_boss_fight_reset() -> void :
 	debug_boss_fight_active = false
@@ -119,6 +151,7 @@ func debug_boss_fight_reset() -> void :
 	debug_boss_fight_current_hp = 0.0
 	debug_boss_fight_desperation_log = []
 	debug_boss_fight_show_result = false
+	debug_boss_fight_boss_name = ""
 
 func debug_boss_fight_kill_time() -> float:
 	if debug_boss_fight_start_msec <= 0.0:
@@ -143,6 +176,7 @@ func _ready() -> void :
 	set_pause_mode(2)
 	BossRNG.initialize()
 	Savefile.load_save()
+	debug_load_boss_dps_pb()
 	on_level_start()
 
 func start_dialog(dialog_tree) -> void :
