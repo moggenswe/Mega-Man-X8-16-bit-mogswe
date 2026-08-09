@@ -243,8 +243,8 @@ func show_boss_fight_info() -> String:
 		text += str(max_hp) + " / " + str(current_hp) + "\n"
 	text += "Kill Time: " + Tools.get_readable_time(GameManager.debug_boss_fight_kill_time()) + "\n"
 	text += "DPS: " + str(round(GameManager.debug_boss_fight_dps() * 10) / 10.0) + "\n"
-	for desperation_time in GameManager.debug_boss_fight_desperation_log:
-		text += "Desperation at " + Tools.get_readable_time(desperation_time) + "\n"
+	for desperation_entry in GameManager.debug_boss_fight_desperation_log:
+		text += "Desperation at " + Tools.get_readable_time(desperation_entry["time"]) + " (" + str(int(round(desperation_entry["hp"]))) + " hp)\n"
 	text += "\nDamage per weapon:\n"
 	for weapon_name in GameManager.debug_boss_damage_log:
 		var dmg = GameManager.debug_boss_damage_log[weapon_name]

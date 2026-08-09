@@ -98,10 +98,10 @@ func debug_boss_fight_log_hit(amount: float, weapon_name: String, current_hp: fl
 	if current_hp >= 0.0:
 		debug_boss_fight_current_hp = current_hp
 
-func debug_boss_fight_log_desperation() -> void :
+func debug_boss_fight_log_desperation(hp: float = -1.0) -> void :
 	if not debug_boss_fight_active:
 		return
-	debug_boss_fight_desperation_log.append(debug_boss_fight_kill_time())
+	debug_boss_fight_desperation_log.append({"time": debug_boss_fight_kill_time(), "hp": hp})
 
 func debug_boss_fight_end() -> void :
 	if not debug_boss_fight_active:
