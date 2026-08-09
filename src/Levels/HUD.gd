@@ -235,9 +235,13 @@ func show_boss_fight_info() -> String:
 	if GameManager.debug_boss_fight_start_msec <= 0.0:
 		return "(no boss engaged yet)"
 	var text: = ""
-	var pb: float = GameManager.debug_boss_dps_pb.get(GameManager.debug_boss_fight_boss_name, 0.0)
+	var pb: float = GameManager.debug_get_pb_dps(GameManager.debug_boss_fight_boss_name)
 	if pb > 0.0:
-		text += "PB DPS: " + str(round(pb * 10) / 10.0) + "\n"
+		text += "PB DPS: " + str(round(pb * 10) / 10.0)
+		var pb_date: String = GameManager.debug_get_pb_date(GameManager.debug_boss_fight_boss_name)
+		if pb_date != "":
+			text += " (" + pb_date + ")"
+		text += "\n"
 	else:
 		text += "PB DPS: -\n"
 	var max_hp: = int(round(GameManager.debug_boss_fight_max_hp))

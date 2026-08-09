@@ -103,6 +103,25 @@ func debug_save_boss_dps_pb() -> void :
 	file.store_var(debug_boss_dps_pb)
 	file.close()
 
+# Records are {"dps": float, "date": String} - but older boss_dps_pb.save
+# files (from before the date field existed) stored a bare float per boss,
+# so these two accessors handle both formats rather than assuming the new one.
+func debug_get_pb_dps(boss_name: String) -> float:
+	var entry = debug_boss_dps_pb.get(boss_name, 0.0)
+	if entry is Dictionary:
+		return entry.get("dps", 0.0)
+	return entry
+
+func debug_get_pb_date(boss_name: String) -> String:
+	var entry = debug_boss_dps_pb.get(boss_name, 0.0)
+	if entry is Dictionary:
+		return entry.get("date", "")
+	return ""
+
+func debug_get_date_string() -> String:
+	var dt = OS.get_datetime()
+	return "%04d-%02d-%02d" % [dt.year, dt.month, dt.day]
+
 func debug_boss_fight_start(_boss_name: String = "", max_hp: float = 0.0) -> void :
 	debug_boss_fight_active = true
 	debug_boss_fight_start_msec = OS.get_ticks_msec()
@@ -138,8 +157,8 @@ func debug_boss_fight_end() -> void :
 	# entry - never touches any other boss's record.
 	if debug_boss_fight_boss_name != "":
 		var final_dps = debug_boss_fight_dps()
-		if final_dps > debug_boss_dps_pb.get(debug_boss_fight_boss_name, 0.0):
-			debug_boss_dps_pb[debug_boss_fight_boss_name] = final_dps
+		if final_dps > debug_get_pb_dps(debug_boss_fight_boss_name):
+			debug_boss_dps_pb[debug_boss_fight_boss_name] = {"dps": final_dps, "date": debug_get_date_string()}
 			debug_save_boss_dps_pb()
 
 func debug_boss_fight_reset() -> void :
