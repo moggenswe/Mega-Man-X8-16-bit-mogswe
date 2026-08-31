@@ -1,8 +1,12 @@
 extends Node
 
 const codename: = "X8FC"
-const version: = "1.0.0.9 - Tchy, Rose Xorn & Mogswe's Speedrun Version V.1.0.0.9"
+const version: = "1.0.0.9 - Tchy, Rose Xorn & Mogswe's Speedrun Version V.1.0.0.9 - 1HP CHALLENGE"
 const current_demo: = "16-bit"
+# 1HP Challenge Mod: X is permanently locked to a single hit point and can
+# never regain health. Heart containers and subtanks are still collectable
+# (they count for 100%) but grant nothing. Grep ONE_HP_MODE for every gate.
+const ONE_HP_MODE: = true
 
 var player: Character
 var camera: Camera2D
@@ -192,6 +196,12 @@ func debug_boss_fight_dps() -> float:
 
 func _ready() -> void :
 	print("GameManager: Initializing...")
+	if ONE_HP_MODE:
+		# Savedata path: add_collectibles_to_player() -> has_equip_exception()
+		# skips hearts/subtanks while these stay false, so a save carrying
+		# either one still loads without granting max HP or activating a tank.
+		equip_hearts = false
+		equip_subtanks = false
 	set_pause_mode(2)
 	BossRNG.initialize()
 	Savefile.load_save()

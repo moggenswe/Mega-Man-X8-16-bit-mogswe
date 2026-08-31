@@ -37,6 +37,16 @@ var fade_out: = false
 
 var playerbar_blinking: = false
 var blink_timer: = 0.0
+var player_bar_sized: = false
+
+# X Bar geometry, read off Hud.tscn. The frame's bottom edge is pinned at
+# y = 108 (rect_position 56 + rect_size 52) and its NinePatch chrome costs
+# patch_margin_top 4 + patch_margin_bottom 17 = 21px, leaving 2px of gauge
+# per HP - the scale the original 52 + (max_health - 16) * 2 encoded.
+const BAR_BOTTOM_Y: = 108.0
+const BAR_CHROME_HEIGHT: = 21.0
+const BAR_PIXELS_PER_HP: = 2.0
+const BAR_FILL_BOTTOM_MARGIN: = - 17.0
 var debugging_character
 var chronometering: = true
 var chronotimer: = 0.0
@@ -262,12 +272,29 @@ func show_boss_fight_info() -> String:
 
 func process_player_bar_size():
 	if is_instance_valid(GameManager.player):
-		var health_rect_pos = 56 - (GameManager.player.max_health - 16) * 2
-		var health_rect_size = 52 + (GameManager.player.max_health - 16) * 2
+		var max_health = GameManager.player.max_health
+		var health_rect_size = BAR_CHROME_HEIGHT + max_health * BAR_PIXELS_PER_HP
+		var health_rect_pos = BAR_BOTTOM_Y - health_rect_size
 		if player_bar.rect_position.y != health_rect_pos:
-			blink_player_bar()
+			if player_bar_sized:
+				blink_player_bar()
+			player_bar_sized = true
 			player_bar.rect_position.y = health_rect_pos
 			player_bar.rect_size.y = health_rect_size
+			resize_player_gauge(max_health)
+
+func resize_player_gauge(max_health: float) -> void :
+	# Hud.tscn pre-sizes both gauges for a fully-upgraded 32 HP: a 63px tall
+	# fill rect at max_value 32, i.e. 2px per HP, with the frame growing to
+	# match as hearts are collected. Left alone, 1 max HP would draw a ~2px
+	# sliver inside its frame and read as an empty bar. Rescaling the gauge to
+	# the actual max keeps 2px per HP while making a full bar look full - at
+	# 1 HP that is exactly one segment high.
+	var fill_height = max_health * BAR_PIXELS_PER_HP
+	for gauge in [player_hp, player_healable]:
+		gauge.max_value = max_health
+		gauge.margin_bottom = BAR_FILL_BOTTOM_MARGIN
+		gauge.margin_top = BAR_FILL_BOTTOM_MARGIN - fill_height
 		
 func process_blink(delta):
 	if playerbar_blinking:

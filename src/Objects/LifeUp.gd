@@ -35,8 +35,14 @@ func process_increase_health(delta) -> void :
 
 func increase_health():
 	if timer > last_time_increased + 0.06 and amount_to_increase > 0:
-		GameManager.player.max_health += 1
-		GameManager.player.recover_health(1)
+		if not GameManager.ONE_HP_MODE:
+			# 1HP Challenge: the heart is still collected, still saved to
+			# savedata and still fires COLLECTALLHEARTS (both handled in
+			# _on_area2D_body_entered), so it counts for 100% - it just
+			# grants no max HP. The tick/jingle/unpause sequence below is
+			# left intact so collecting one looks and feels unchanged.
+			GameManager.player.max_health += 1
+			GameManager.player.recover_health(1)
 		last_time_increased = timer
 		amount_to_increase -= 1
 		$audioStreamPlayer2D.play()

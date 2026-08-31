@@ -261,10 +261,22 @@ func is_subtank(collectible: String) -> bool:
 	return "tank" in collectible
 
 func equip_heart():
+	if GameManager.ONE_HP_MODE:
+		# 1HP Challenge: hearts stay collectable and still count toward 100%
+		# and COLLECTALLHEARTS, but grant no max HP. This is the savedata
+		# path (add_collectibles_to_player); LifeUp.gd is the in-level one.
+		return
 	GameManager.player.max_health += 2
 	GameManager.player.recover_health(2)
 
 func recover_health(value: float):
+	if GameManager.ONE_HP_MODE:
+		# 1HP Challenge: the single choke point every heal funnels through -
+		# health drops (PickUp.do_heal), subtanks (Subtank.do_heal) and heart
+		# grants all call this. LifeSteal writes current_health directly and
+		# is gated separately. Rides are unaffected: RideArmor/Bike don't
+		# override recover_health, so they keep using Actor's version.
+		return
 	if current_health < max_health:
 		current_health += value
 	if current_health >= max_health:

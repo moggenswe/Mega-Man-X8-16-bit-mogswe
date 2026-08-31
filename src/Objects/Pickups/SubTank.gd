@@ -11,7 +11,12 @@ func _physics_process(delta: float) -> void :
 			if not $audioStreamPlayer2D.playing:
 				timer = 0
 				GameManager.unpause(name)
-				GameManager.player.equip_subtank(collectible_name)
+				if not GameManager.ONE_HP_MODE:
+					# 1HP Challenge: collected and saved for 100% /
+					# COLLECTALLSUBTANKS, but never activated. An inactive
+					# tank is skipped by SubtankManager.add_health(), so it
+					# can neither fill nor be used.
+					GameManager.player.equip_subtank(collectible_name)
 				GlobalVariables.set(collectible_name, 0)
 				queue_free()
 				

@@ -112,6 +112,13 @@ func has_health() -> bool:
 	return current_health > 0
 
 func is_low_health() -> bool:
+	if max_health <= 1:
+		# 1HP Challenge: the formula below is (0 < 0.25) at 1/1 max HP, i.e.
+		# permanently true, which would pin X in the red alert shader and the
+		# hunched "weak" idle pose for the whole run. At 1 HP you are always
+		# at full health, so never report low. Rides (max_health 32) are
+		# untouched by this branch.
+		return false
 	return current_health - 1 < max_health / 4
 
 func emit_zero_health_signal():

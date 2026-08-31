@@ -3,7 +3,10 @@ onready var equip: AudioStreamPlayer = $"../../../equip"
 
 
 func setup() -> void :
-	if get_heart_count() == 0:
+	if get_heart_count() == 0 or GameManager.ONE_HP_MODE:
+		# 1HP Challenge: hearts never grant max HP, so this toggle has nothing to
+		# switch. Hidden rather than left greyed-out, matching how the button
+		# already behaves when no hearts are owned.
 		visible = false
 	dim()
 	display()
@@ -23,10 +26,14 @@ func process_inputs() -> void :
 	pass
 		
 func increase_value() -> void :
+	if GameManager.ONE_HP_MODE:
+		return
 	GameManager.equip_hearts = not GameManager.equip_hearts
 	display()
 
 func decrease_value() -> void :
+	if GameManager.ONE_HP_MODE:
+		return
 	GameManager.equip_hearts = not GameManager.equip_hearts
 	display()
 

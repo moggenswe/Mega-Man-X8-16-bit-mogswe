@@ -66,6 +66,11 @@ func _Setup():
 	Log("Can heal up to: " + str(healable_amount))
 
 func heal(amount: = 1):
+	if GameManager.ONE_HP_MODE:
+		# 1HP Challenge: this is the one heal path that writes current_health
+		# directly instead of going through recover_health, so it needs its
+		# own gate (lifesteal armor + the X-Drive heal_all_at_once burst).
+		return
 	amount = clamp(amount, 0, healable_amount)
 	character.current_health += amount
 	remove_healable_amount(amount)

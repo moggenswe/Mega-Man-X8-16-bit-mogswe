@@ -60,6 +60,13 @@ func process_state(delta) -> void :
 					queue_free()
 
 func add_health_to_subtank():
+	if GameManager.ONE_HP_MODE:
+		# 1HP Challenge: overflow health must not route into subtanks either.
+		# Zeroing amount_to_heal lets process_effect finish its normal
+		# unpause/queue_free sequence, so the drop despawns instead of
+		# soft-locking the pause it took on pickup.
+		amount_to_heal = 0
+		return
 	if amount_to_heal != heal:
 		Event.emit_signal("add_to_subtank", amount_to_heal, true)
 	else:
@@ -67,6 +74,12 @@ func add_health_to_subtank():
 	amount_to_heal = 0
 
 func do_heal():
+	if GameManager.ONE_HP_MODE:
+		# 1HP Challenge: health drops are inert. Only reachable from PickUp's
+		# own process_effect - AmmoPickup and ExtraLife override it, so ammo
+		# and 1-ups still work normally.
+		amount_to_heal = 0
+		return
 	if timer > last_time_increased + 0.06 and amount_to_heal > 0:
 		player.recover_health(1)
 		last_time_increased = timer
