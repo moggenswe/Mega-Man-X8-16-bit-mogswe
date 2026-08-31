@@ -69,19 +69,32 @@ Four separate paths could restore HP; all four are closed.
   is owned, so stage-select navigation is unchanged.
 
 ### HUD: the health bar is one segment high
-Both bars are pre-sized in their scenes for a fully-upgraded 32 HP — a fixed
-fill rect at `max_value = 32`, i.e. 2px per HP, with the frame growing around it
-as hearts are collected. Left alone, 1 max HP would draw a ~2px sliver inside
-its frame and read as an *empty* bar rather than a full one-segment bar.
+Both bars are pre-sized in their scenes for a fully-upgraded 32 HP:
+`hp_fill.png` is 6x63 and `bar_fill.png` is 64x5, each at `max_value = 32`,
+i.e. **2px per HP**, with the NinePatch frame growing around them as hearts are
+collected.
 
-- **`src/Levels/HUD.gd`** now derives the frame height and the gauge's
-  `max_value` and fill rect from the player's actual `max_health`, keeping the
-  2px-per-HP scale and the frame's pinned bottom edge. Also added a
-  `player_bar_sized` guard so the first sizing after a stage load doesn't fire
-  the "you gained a heart" blink.
-- **`src/Options/lifebar.gd`** (pause menu) got the equivalent horizontal fix.
-  Its original resize only handled *growth* (`s > 0`), so a below-default max
-  health was never handled at all.
+The important detail is that `TextureProgress` draws `texture_progress` at its
+**native size** — `draw_texture_rect_region()` with the destination rect equal
+to the source region — rather than stretching it to the control's rect. So the
+gauges must be left exactly as their scenes define them:
+
+- Resizing the gauge control does nothing to the drawn bar.
+- Lowering `max_value` to the actual max makes the fill ratio 1.0, which draws
+  the **full 63px bar** on top of the correctly shrunk frame.
+
+Only the frame is resized, and the existing 2px-per-HP scale then lines the
+fill up inside it:
+
+- **`src/Levels/HUD.gd`** sizes the frame to `21 + max_health * 2` with its
+  bottom edge pinned at y = 108. At 1 HP that is a 23px frame at y = 85, whose
+  interior is y 89–91; the gauge draws `63 * (1/32)` = 1.97px at y 89.03–91.
+  Also added a `player_bar_sized` guard so the first sizing after a stage load
+  doesn't fire the "you gained a heart" blink.
+- **`src/Options/lifebar.gd`** (pause menu) got the equivalent horizontal fix:
+  a `7 + max_health * 2` frame, 9px wide at 1 HP. Its original resize only
+  handled *growth* (`s > 0`), so a below-default max health was never handled
+  at all.
 
 ### Permanent low-health state suppressed
 - **`Actor.gd` — `is_low_health()`** returns `false` when `max_health <= 1`.

@@ -41,12 +41,19 @@ var player_bar_sized: = false
 
 # X Bar geometry, read off Hud.tscn. The frame's bottom edge is pinned at
 # y = 108 (rect_position 56 + rect_size 52) and its NinePatch chrome costs
-# patch_margin_top 4 + patch_margin_bottom 17 = 21px, leaving 2px of gauge
-# per HP - the scale the original 52 + (max_health - 16) * 2 encoded.
+# patch_margin_top 4 + patch_margin_bottom 17 = 21px, leaving 2px of gauge per
+# HP - the scale the original 52 + (max_health - 16) * 2 encoded, just stated
+# directly so it stays correct below the default 16 HP as well as above it.
+#
+# The gauges themselves are deliberately NOT touched. TextureProgress draws
+# texture_progress at its NATIVE size (draw_texture_rect_region with the
+# destination rect equal to the source region), not stretched to the control's
+# rect, so hp_fill.png's 63px height over max_value 32 already IS 2px per HP.
+# Resizing the control does nothing to the drawn bar, and lowering max_value
+# makes the ratio 1.0 and draws the full 63px fill over the small frame.
 const BAR_BOTTOM_Y: = 108.0
 const BAR_CHROME_HEIGHT: = 21.0
 const BAR_PIXELS_PER_HP: = 2.0
-const BAR_FILL_BOTTOM_MARGIN: = - 17.0
 var debugging_character
 var chronometering: = true
 var chronotimer: = 0.0
@@ -281,20 +288,6 @@ func process_player_bar_size():
 			player_bar_sized = true
 			player_bar.rect_position.y = health_rect_pos
 			player_bar.rect_size.y = health_rect_size
-			resize_player_gauge(max_health)
-
-func resize_player_gauge(max_health: float) -> void :
-	# Hud.tscn pre-sizes both gauges for a fully-upgraded 32 HP: a 63px tall
-	# fill rect at max_value 32, i.e. 2px per HP, with the frame growing to
-	# match as hearts are collected. Left alone, 1 max HP would draw a ~2px
-	# sliver inside its frame and read as an empty bar. Rescaling the gauge to
-	# the actual max keeps 2px per HP while making a full bar look full - at
-	# 1 HP that is exactly one segment high.
-	var fill_height = max_health * BAR_PIXELS_PER_HP
-	for gauge in [player_hp, player_healable]:
-		gauge.max_value = max_health
-		gauge.margin_bottom = BAR_FILL_BOTTOM_MARGIN
-		gauge.margin_top = BAR_FILL_BOTTOM_MARGIN - fill_height
 		
 func process_blink(delta):
 	if playerbar_blinking:
