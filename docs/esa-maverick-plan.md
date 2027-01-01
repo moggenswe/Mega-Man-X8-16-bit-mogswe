@@ -1,6 +1,7 @@
 # ESA Winter bonus: play the boss gauntlet as a Maverick
 
-Status: design agreed in chat up to the Rooster test; nothing is built yet.
+Status: step 1, the Rooster test, is built and waits for the runner to play it
+(see "Playing the Rooster test"). Steps 2-4 are not started.
 Facts marked (code) come from reading the source, not from playing.
 
 ## The idea
@@ -83,6 +84,28 @@ Paths are under `src/Actors/` unless noted.
 3. Panda and Sunflower.
 4. Vote image or short clip, and the pitch to ESA. Do not submit before step 1
    has been played.
+
+## Playing the Rooster test
+Open `src/Gauntlet/RoosterArena.tscn` in Godot 3.5.3 and press F6.
+
+| Button (default key / pad button) | Does |
+|---|---|
+| Fire (D / 2) | Low kick and a fire projectile: 6 + 6 damage |
+| Alt fire (F / 3) | Knee: 12 damage, passes unharmed through the boss |
+| Armor ability (Z / 7) | Fire walls: 25% of boss health, once per boss |
+| Start (Enter / 11) | Pause; after the fight: retry |
+
+Moving, jumping, dashing and wall jumping are X's. Rooster has 32 health (Panda 160).
+Bosses' desperation attacks do half damage: without that, Panda's slashes killed a
+player who stood still at full health. With it, 8 health is left.
+
+All numbers can be changed in the Inspector: damage and speed in
+`RoosterPlayer.tscn` and `RoosterFireShot.tscn`, desperation protection in
+`RoosterArena.tscn`. The save file is only written by the pause menu and
+fullscreen, as in the normal game.
+
+Tests: `src/Gauntlet/tests/run.sh /path/to/Godot_v3.5.3`. A simple button-pressing
+bot beats Panda in about 15 s, so the numbers may be too kind.
 
 ## Working setup
 - Godot **3.5.3** (GDScript, 60 Hz physics). In the cloud: download it from the
