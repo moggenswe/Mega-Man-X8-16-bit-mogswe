@@ -83,6 +83,7 @@ func on_boss_defeated() -> void :
 		state = ENDING
 		# Nothing that is still in the air may turn the win into a loss.
 		player.get_node("Damage").deactivate()
+		player.get_node("CrushCheck").set_physics_process(false)
 		Event.emit_signal("disable_unneeded_objects")
 
 func show_result(new_state: int, text: String) -> void :
@@ -98,5 +99,6 @@ func update_special_label() -> void :
 	special_label.text = "SPECIAL READY" if special.available else ""
 
 func _process(_delta: float) -> void :
-	if (state == WON or state == LOST) and Input.is_action_just_pressed("pause"):
+	# Alt+Enter is fullscreen, but also counts as the Enter of "pause".
+	if (state == WON or state == LOST) and Input.is_action_just_pressed("pause") and not Input.is_action_pressed("fullscreen"):
 		GameManager.restart_level()

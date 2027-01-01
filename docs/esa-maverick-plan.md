@@ -110,8 +110,9 @@ player who stood still at full health. With it, 8 health is left.
 
 All numbers can be changed in the Inspector: damage and speed in
 `RoosterPlayer.tscn` and `RoosterFireShot.tscn`, desperation protection in
-`RoosterArena.tscn`. The save file is only written by the pause menu and
-fullscreen, as in the normal game.
+`RoosterArena.tscn`. Saving works as in the normal
+game: at the first start, and by the options and controls menus. With F6 that is the normal
+game's save folder, so change controls in the normal game, not in the arena.
 
 Tests: `src/Gauntlet/tests/run.sh /path/to/Godot_v3.5.3`
 (the normal engine, not the headless one). A simple button-pressing
@@ -119,10 +120,10 @@ bot beats Panda in about 15 s, so the numbers may be too kind.
 
 ## Working setup
 - Godot **3.5.3** (GDScript, 60 Hz physics). In the cloud: download it from the
-  `godotengine/godot` GitHub releases, headless for tests and x11 with
-  `xvfb-run` for screenshots.
+  `godotengine/godot` GitHub releases, x11 with `xvfb-run` for tests and
+  screenshots, headless for exporting.
 - Work in the `esa-maverick` branch only. Never push to `main`.
-- Exporting a Windows .exe from the cloud is untested.
+- Exporting a Windows .exe from the cloud works, but it has not been run on Windows.
 
 ## Open questions
 - Final goal amount and minutes (ESA).

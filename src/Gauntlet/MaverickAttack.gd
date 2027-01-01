@@ -14,8 +14,11 @@ func ExecuteOnce() -> void :
 func _Setup() -> void :
 	stage = 0
 	sprite.attacking = true
-	if get_pressed_direction() != 0:
-		set_direction(get_pressed_direction(), true)
+	var pressed = get_pressed_direction()
+	if pressed != 0:
+		# Sliding down a wall means holding towards it, but the attack goes away from it.
+		var at_wall = not character.is_on_floor() and character.is_colliding_with_wall() == pressed
+		set_direction( - pressed if at_wall else pressed, true)
 
 func _StartCondition() -> bool:
 	return character.has_control()
@@ -25,7 +28,11 @@ func _EndCondition() -> bool:
 
 func _Interrupt() -> void :
 	sprite.attacking = false
+	var velocity = character.velocity
 	._Interrupt()
+	if not character.is_on_floor():
+		character.set_horizontal_speed(velocity.x)
+		character.set_vertical_speed(velocity.y, false)
 
 # Keeps other moves from starting during the attack. Damage and Death still interrupt it.
 func is_high_priority() -> bool:

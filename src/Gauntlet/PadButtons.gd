@@ -1,6 +1,6 @@
 extends Node
 # The gauntlet's own controller buttons. They only apply while this node is in the
-# scene: the normal game's buttons come back afterwards, and nothing is saved.
+# scene: the normal game's buttons come back afterwards, and this mapping is not saved.
 
 const BUTTONS: = {
 	"jump": JOY_XBOX_A, 

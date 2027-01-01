@@ -4,6 +4,7 @@
 # Use the normal engine, not the headless one: with that the tests never finish.
 # Without a display, xvfb-run is used. SHOTS=/folder also saves screenshots.
 godot="$1"; shift
+case "$godot" in *headless*) echo "Use the normal engine, not the headless one."; exit 1;; esac
 cases="${*:-direct pad move knee kick special hurt desperation pause lose win}"
 project="$(cd "$(dirname "$0")/../../.." && pwd)"
 work="$(mktemp -d)"

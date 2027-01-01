@@ -259,6 +259,33 @@ func case_kick():
 	release("jump")
 	yield(frames(60), "completed")
 	check(player().is_on_floor() and not kick.executing, "and lands normally")
+	# The end of a kick in the air: a high start gives it time to finish there.
+	player().global_position.y -= 125
+	yield(tap("fire", 1), "completed")
+	var speed = Vector2.ZERO
+	while kick.executing:
+		speed = player().velocity
+		yield(frames(1), "completed")
+	check( not player().is_on_floor() and player().velocity.y > speed.y * 0.8, "a kick that ends in the air keeps falling")
+	yield(frames(60), "completed")
+	yield(slide_attack("fire", "FireKick"), "completed")
+	yield(slide_attack("alt_fire", "FireKnee"), "completed")
+
+# Sliding needs the direction button held towards the wall.
+func slide_attack(action: String, ability: String):
+	yield(stand(60, -1), "completed")
+	press("move_left")
+	yield(frames(40), "completed")
+	yield(tap("jump", 12), "completed")
+	for _i in 60:
+		if player().get_node("WallSlide").executing:
+			break
+		yield(frames(1), "completed")
+	check(player().get_node("WallSlide").executing, "slides down the wall")
+	yield(tap(action, 2), "completed")
+	check(player().get_node(ability).executing and player().get_facing_direction() == 1, ability + " from a wall goes away from the wall")
+	release("move_left")
+	yield(frames(90), "completed")
 
 func case_special():
 	freeze_boss()
@@ -372,7 +399,9 @@ func case_win():
 	for action in ["move_left", "move_right", "fire", "alt_fire", "select_special", "jump"]:
 		release(action)
 	print("       fight time: %.1f s, health left: %s" % [ticks / 60.0, player().current_health])
-	yield(frames(20), "completed")
+	yield(frames(4), "completed")
+	check( not player().get_node("CrushCheck").is_physics_processing(), "nothing can crush the winner")
+	yield(frames(16), "completed")
 	yield(shot("boss_defeated"), "completed")
 	yield(wait_for_state(arena().WON, 400), "completed")
 	check(arena().state == arena().WON, "Rooster beats the boss with button presses only")
@@ -381,6 +410,13 @@ func case_win():
 	check(arena().filename == ARENA, "no stage-end cutscene takes over")
 	check(GameManager.collectibles == collectibles, "no weapon is unlocked")
 	check(save_bytes() == save, "the save file is unchanged")
+	press("fullscreen")
+	press("pause")
+	yield(frames(3), "completed")
+	release("fullscreen")
+	release("pause")
+	check(arena().state == arena().WON, "Alt+Enter only switches fullscreen")
+	yield(frames(5), "completed")
 	yield(tap("pause"), "completed")
 	yield(wait_for_fight(), "completed")
 	check(player().current_health == 32 and boss().current_health == boss().max_health, "retry starts a fresh fight")
