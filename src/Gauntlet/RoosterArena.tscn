@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=2]
+[gd_scene load_steps=23 format=2]
 
 [ext_resource path="res://src/Gauntlet/RoosterArena.gd" type="Script" id=1]
 [ext_resource path="res://src/Actors/Bosses/BambooPandamonium/Panda.tscn" type="PackedScene" id=2]
@@ -20,6 +20,7 @@
 [ext_resource path="res://src/Levels/StageSegmentManager.gd" type="Script" id=18]
 [ext_resource path="res://src/System/CameraLimits.gd" type="Script" id=19]
 [ext_resource path="res://src/Fonts/font.tres" type="DynamicFont" id=20]
+[ext_resource path="res://src/Gauntlet/PadButtons.gd" type="Script" id=21]
 
 [sub_resource type="RectangleShape2D" id=1]
 extents = Vector2( 199, 112 )
@@ -27,6 +28,9 @@ extents = Vector2( 199, 112 )
 [node name="RoosterArena" type="Node2D"]
 script = ExtResource( 1 )
 boss_scene = ExtResource( 2 )
+
+[node name="PadButtons" type="Node" parent="."]
+script = ExtResource( 21 )
 
 [node name="Hud" parent="." instance=ExtResource( 3 )]
 
@@ -105,7 +109,7 @@ margin_top = 18
 margin_right = 398
 margin_bottom = 32
 custom_fonts/font = ExtResource( 20 )
-text = "FIRE: KICK    ALT FIRE: KNEE    SPECIAL: FIRE WALLS"
+text = "X: KICK    L2: KNEE    SELECT: FIRE WALLS"
 align = 1
 
 [node name="special" type="Label" parent="Interface"]

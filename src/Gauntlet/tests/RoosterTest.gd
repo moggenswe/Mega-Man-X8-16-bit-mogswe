@@ -125,6 +125,58 @@ func shot(name: String):
 
 # --- cases
 
+func pad(button: int, pressed: = true) -> void :
+	var event = InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	event.pressure = 1.0 if pressed else 0.0
+	Input.parse_input_event(event)
+
+func pad_does(button: int, action: String, ability: String):
+	yield(stand(100, 1), "completed")
+	pad(button)
+	yield(frames(4), "completed")
+	check(Input.is_action_pressed(action), "pad button %d presses %s" % [button, action])
+	check(player().get_node(ability).executing, "pad button %d starts %s" % [button, ability])
+	pad(button, false)
+	yield(frames(90), "completed")
+
+func case_pad():
+	freeze_boss()
+	yield(pad_does(JOY_XBOX_A, "jump", "Jump"), "completed")
+	yield(pad_does(JOY_XBOX_X, "fire", "FireKick"), "completed")
+	yield(pad_does(JOY_L2, "alt_fire", "FireKnee"), "completed")
+	yield(pad_does(JOY_R2, "dash", "Dash"), "completed")
+	yield(pad_does(JOY_SELECT, "select_special", "FireSpecial"), "completed")
+	pad(JOY_XBOX_B)
+	pad(JOY_XBOX_Y)
+	yield(frames(4), "completed")
+	check( not Input.is_action_pressed("dash") and not Input.is_action_pressed("alt_fire"), "the old buttons are free")
+	pad(JOY_XBOX_B, false)
+	pad(JOY_XBOX_Y, false)
+	# In the normal game this pair resets the checkpoint.
+	pad(JOY_SELECT)
+	pad(JOY_L2)
+	yield(frames(4), "completed")
+	check( not (Input.is_action_pressed("debug") and Input.is_action_pressed("debug2")), "Select + L2 is not the debug shortcut")
+	pad(JOY_SELECT, false)
+	pad(JOY_L2, false)
+	yield(frames(60), "completed")
+	pad(JOY_START)
+	yield(frames(5), "completed")
+	pad(JOY_START, false)
+	check(tree.paused, "Start pauses")
+	GameManager.restart_level()
+	yield(wait_for_fight(), "completed")
+	yield(pad_does(JOY_R2, "dash", "Dash"), "completed")
+	# Leaving the arena gives the normal game its own buttons back.
+	arena().queue_free()
+	yield(frames(3), "completed")
+	pad(JOY_XBOX_B)
+	yield(frames(3), "completed")
+	check(Input.is_action_pressed("dash"), "outside the arena the normal buttons are back")
+	pad(JOY_XBOX_B, false)
+
 func case_move():
 	freeze_boss()
 	yield(stand(100, 1), "completed")

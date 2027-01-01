@@ -1017,7 +1017,9 @@ _global_script_class_icons={
 [application]
 
 config/name="Mega Man X8 16-bit Speedrun"
+config/name.rooster="Mega Man X8 16-bit Rooster test"
 run/main_scene="res://src/Title/DisclaimerScreen.tscn"
+run/main_scene.rooster="res://src/Gauntlet/RoosterArena.tscn"
 run/low_processor_mode=true
 boot_splash/show_image=false
 boot_splash/image="res://src/Screens/bootsplash.png"

@@ -88,12 +88,21 @@ Paths are under `src/Actors/` unless noted.
 ## Playing the Rooster test
 Open `src/Gauntlet/RoosterArena.tscn` in Godot 3.5.3 and press F6.
 
-| Button (default key / pad button) | Does |
-|---|---|
-| Fire (D / 2) | Low kick and a fire projectile: 6 + 6 damage |
-| Alt fire (F / 3) | Knee: 12 damage, passes unharmed through the boss |
-| Armor ability (Z / 7) | Fire walls: 25% of boss health, once per boss |
-| Start (Enter / 11) | Pause; after the fight: retry |
+To make a build: Project > Export, preset "Rooster test (Windows)". It opens straight
+into the fight and has its own save folder, apart from the normal game. The preset
+"Windows Desktop" still makes the normal game.
+
+| Controller | Default key | Does |
+|---|---|---|
+| A | S | Jump |
+| X | D | Low kick and a fire projectile: 6 + 6 damage |
+| L2 | F | Knee: 12 damage, passes unharmed through the boss |
+| R2 | A | Dash |
+| Select | Z | Fire walls: 25% of boss health, once per boss |
+| Start | Enter | Pause; after the fight: retry |
+
+The controller buttons are set in `src/Gauntlet/PadButtons.gd`, only apply during the
+fight, and replace any controller bindings from the options menu there.
 
 Moving, jumping, dashing and wall jumping are X's. Rooster has 32 health (Panda 160).
 Bosses' desperation attacks do half damage: without that, Panda's slashes killed a
@@ -104,7 +113,8 @@ All numbers can be changed in the Inspector: damage and speed in
 `RoosterArena.tscn`. The save file is only written by the pause menu and
 fullscreen, as in the normal game.
 
-Tests: `src/Gauntlet/tests/run.sh /path/to/Godot_v3.5.3`. A simple button-pressing
+Tests: `src/Gauntlet/tests/run.sh /path/to/Godot_v3.5.3`
+(the normal engine, not the headless one). A simple button-pressing
 bot beats Panda in about 15 s, so the numbers may be too kind.
 
 ## Working setup
